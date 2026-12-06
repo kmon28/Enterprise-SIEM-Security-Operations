@@ -47,7 +47,7 @@ Expanded the matching event to review process lineage, account attribution, priv
 | Account | LAB\\Administrator | LAB\\Administrator |
 | Privilege context | High integrity | High integrity reported in lab review |
 | Recorded time | Dec 4, 2026, 11:51 PM | Dec 5, 2026, 01:36:52.213 |
-| Process ID | Not reproduced here | 6016 (as recorded in lab review) |
+| Process ID | 6512 | 6016 (0x1780) |
 | Wazuh rule | Not established | 67027, level 3 |
 | Record ID | Not reproduced here | 105023 |
 
@@ -74,7 +74,7 @@ Identity discovery is consistent with MITRE ATT&CK T1033 (System Owner/User Disc
 
 Integrity check before deployment; this does not by itself authenticate the download.
 
-![SHA512 Integrity Verification](../screenshots/IR021-1-SHA512-Integrity-Verification.png)
+[![SHA512 Integrity Verification](../screenshots/IR021-1-SHA512-Integrity-Verification.png)](../screenshots/IR021-1-SHA512-Integrity-Verification.png)
 
 *Figure 1 — SHA512 Integrity Verification.*
 
@@ -82,7 +82,7 @@ Integrity check before deployment; this does not by itself authenticate the down
 
 Remote administration establishes the management workflow.
 
-![SSH Remote Administration](../screenshots/IR021-2-SSH-Remote-Administration.png)
+[![SSH Remote Administration](../screenshots/IR021-2-SSH-Remote-Administration.png)](../screenshots/IR021-2-SSH-Remote-Administration.png)
 
 *Figure 2 — SSH Remote Administration.*
 
@@ -90,7 +90,7 @@ Remote administration establishes the management workflow.
 
 Initial manager failure establishes the troubleshooting baseline.
 
-![Wazuh Manager Startup Failure](../screenshots/IR021-3-Wazuh-Manager-Startup-Failure.png)
+[![Wazuh Manager Startup Failure](../screenshots/IR021-3-Wazuh-Manager-Startup-Failure.png)](../screenshots/IR021-3-Wazuh-Manager-Startup-Failure.png)
 
 *Figure 3 — Wazuh Manager Startup Failure.*
 
@@ -98,7 +98,7 @@ Initial manager failure establishes the troubleshooting baseline.
 
 Recovery step; compare against the initial failure and subsequent service health.
 
-![Wazuh Manager Startup Remediation](../screenshots/IR021-4-Wazuh-Manager-Startup-Remediation.png)
+[![Wazuh Manager Startup Remediation](../screenshots/IR021-4-Wazuh-Manager-Startup-Remediation.png)](../screenshots/IR021-4-Wazuh-Manager-Startup-Remediation.png)
 
 *Figure 4 — Wazuh Manager Startup Remediation.*
 
@@ -106,7 +106,7 @@ Recovery step; compare against the initial failure and subsequent service health
 
 Service health is a prerequisite for telemetry collection.
 
-![SIEM_Service Health Verification](../screenshots/IR021-5-SIEM_Service-Health-Verification.png)
+[![SIEM_Service Health Verification](../screenshots/IR021-5-SIEM_Service-Health-Verification.png)](../screenshots/IR021-5-SIEM_Service-Health-Verification.png)
 
 *Figure 5 — SIEM Service Health Verification.*
 
@@ -114,7 +114,7 @@ Service health is a prerequisite for telemetry collection.
 
 Indexer failure illustrates why a reachable manager alone is insufficient.
 
-![Indexer Startup Failure](../screenshots/IR021-6-Indexer-Startup-Failure.png)
+[![Indexer Startup Failure](../screenshots/IR021-6-Indexer-Startup-Failure.png)](../screenshots/IR021-6-Indexer-Startup-Failure.png)
 
 *Figure 6 — Indexer Startup Failure.*
 
@@ -122,7 +122,7 @@ Indexer failure illustrates why a reachable manager alone is insufficient.
 
 Memory tuning addresses resource constraints; sustained capacity was not measured.
 
-![Indexer Memory Optimization](../screenshots/IR021-7-Indexer-Memory-Optimization.png)
+[![Indexer Memory Optimization](../screenshots/IR021-7-Indexer-Memory-Optimization.png)](../screenshots/IR021-7-Indexer-Memory-Optimization.png)
 
 *Figure 7 — Indexer Memory Optimization.*
 
@@ -130,7 +130,7 @@ Memory tuning addresses resource constraints; sustained capacity was not measure
 
 Dashboard baseline establishes interface availability, not yet endpoint coverage.
 
-![SIEM Dashboard Baseline](../screenshots/IR021-8-SIEM-Dashboard-Baseline.png)
+[![SIEM Dashboard Baseline](../screenshots/IR021-8-SIEM-Dashboard-Baseline.png)](../screenshots/IR021-8-SIEM-Dashboard-Baseline.png)
 
 *Figure 8 — SIEM Dashboard Baseline.*
 
@@ -138,7 +138,7 @@ Dashboard baseline establishes interface availability, not yet endpoint coverage
 
 Installation conflict illustrates the need to verify agent service state.
 
-![Agent Installation Restart Conflict](../screenshots/IR021-9-Agent-Installation-Restart-Conflict.png)
+[![Agent Installation Restart Conflict](../screenshots/IR021-9-Agent-Installation-Restart-Conflict.png)](../screenshots/IR021-9-Agent-Installation-Restart-Conflict.png)
 
 *Figure 9 — Agent Installation Restart Conflict.*
 
@@ -146,7 +146,7 @@ Installation conflict illustrates the need to verify agent service state.
 
 Manager recovery and port checks establish prerequisites for enrollment.
 
-![Manager Recovery and Port Validation](../screenshots/IR021-11-Manager-Recovery-and-Port-Validation.png)
+[![Manager Recovery and Port Validation](../screenshots/IR021-11-Manager-Recovery-and-Port-Validation.png)](../screenshots/IR021-11-Manager-Recovery-and-Port-Validation.png)
 
 *Figure 11 — Manager Recovery and Port Validation.*
 
@@ -154,7 +154,7 @@ Manager recovery and port checks establish prerequisites for enrollment.
 
 Reachability does not alone establish successful authentication or enrollment.
 
-![Enrollment Port Reachable](../screenshots/IR021-12-Enrollment-Port-Reachable.png)
+[![Enrollment Port Reachable](../screenshots/IR021-12-Enrollment-Port-Reachable.png)](../screenshots/IR021-12-Enrollment-Port-Reachable.png)
 
 *Figure 12 — Enrollment Port Reachable.*
 
@@ -162,7 +162,7 @@ Reachability does not alone establish successful authentication or enrollment.
 
 Agent enrollment and connection establish the endpoint relationship.
 
-![Agent Enrollment and Connection](../screenshots/IR021-13-Agent-Enrollment-and-Connection.png)
+[![Agent Enrollment and Connection](../screenshots/IR021-13-Agent-Enrollment-and-Connection.png)](../screenshots/IR021-13-Agent-Enrollment-and-Connection.png)
 
 *Figure 13 — Agent Enrollment and Connection.*
 
@@ -170,7 +170,7 @@ Agent enrollment and connection establish the endpoint relationship.
 
 Operational dashboard provides centralized investigation access.
 
-![Wazuh Operational Dashboard](../screenshots/IR021-14-Wazuh-Operational-Dashboard.png)
+[![Wazuh Operational Dashboard](../screenshots/IR021-14-Wazuh-Operational-Dashboard.png)](../screenshots/IR021-14-Wazuh-Operational-Dashboard.png)
 
 *Figure 14 — Wazuh Operational Dashboard.*
 
@@ -178,7 +178,7 @@ Operational dashboard provides centralized investigation access.
 
 Endpoint telemetry demonstrates collection beyond connectivity.
 
-![Endpoint Telemetry Verification](../screenshots/IR021-15-Endpoint-Telemetry-Verification.png)
+[![Endpoint Telemetry Verification](../screenshots/IR021-15-Endpoint-Telemetry-Verification.png)](../screenshots/IR021-15-Endpoint-Telemetry-Verification.png)
 
 *Figure 15 — Endpoint Telemetry Verification.*
 
@@ -186,7 +186,7 @@ Endpoint telemetry demonstrates collection beyond connectivity.
 
 Local Event 1 establishes process visibility independently of forwarding.
 
-![Sysmon Process Execution Verification](../screenshots/IR021-16-Sysmon-Process-Execution-Verification.png)
+[![Sysmon Process Execution Verification](../screenshots/IR021-16-Sysmon-Process-Execution-Verification.png)](../screenshots/IR021-16-Sysmon-Process-Execution-Verification.png)
 
 *Figure 16 — Sysmon Process Execution Verification.*
 
@@ -194,7 +194,7 @@ Local Event 1 establishes process visibility independently of forwarding.
 
 Filtered centralized alert establishes visibility into process creation.
 
-![Centralized Process Detection](../screenshots/IR021-17-Centralized-Process-Detection.png)
+[![Centralized Process Detection](../screenshots/IR021-17-Centralized-Process-Detection.png)](../screenshots/IR021-17-Centralized-Process-Detection.png)
 
 *Figure 17 — Centralized Process Detection.*
 
@@ -202,7 +202,7 @@ Filtered centralized alert establishes visibility into process creation.
 
 Review parent process, user and privilege context before classification.
 
-![Process Lineage and User Attribution](../screenshots/IR021-18-Process-Lineage-and-User-Attribution.png)
+[![Process Lineage and User Attribution](../screenshots/IR021-18-Process-Lineage-and-User-Attribution.png)](../screenshots/IR021-18-Process-Lineage-and-User-Attribution.png)
 
 *Figure 18 — Process Lineage and User Attribution.*
 
@@ -210,7 +210,7 @@ Review parent process, user and privilege context before classification.
 
 Event 4688 and Security channel distinguish native auditing from Sysmon.
 
-![Windows Security Event Validation](../screenshots/IR021-19-Windows-Security-Event-Validation.png)
+[![Windows Security Event Validation](../screenshots/IR021-19-Windows-Security-Event-Validation.png)](../screenshots/IR021-19-Windows-Security-Event-Validation.png)
 
 *Figure 19 — Windows Security Event Validation.*
 
