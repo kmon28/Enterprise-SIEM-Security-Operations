@@ -1,41 +1,18 @@
 # Enterprise SIEM Security Operations
 
-Hands-on SOC operations portfolio focused on security monitoring, detection validation, threat hunting and incident response in an isolated enterprise-style lab.
+Hands-on SOC portfolio covering SIEM deployment, endpoint monitoring, threat hunting and incident investigation in an authorized lab.
 
-## Featured Investigations — 60-Second Review
+## Investigations
 
-| Investigation | Focus | Outcome |
-|---|---|---|
-| [IR021 — SIEM deployment, recovery and process detection](reports/Enterprise-SIEM-Investigation-Report.md#ir021--local-siem-deployment-recovery-and-process-detection) | Wazuh, Windows Security, Sysmon, endpoint enrollment, infrastructure troubleshooting | Local and centralized process visibility demonstrated; exact execution correlation unverified |
+### [IR021 — SIEM Deployment, Recovery and Process Detection](reports/Enterprise-SIEM-Investigation-Report.md)
 
-**For technical reviewers:** [Open the illustrated investigation](reports/Enterprise-SIEM-Investigation-Report.md) to review the timeline, validation matrix, evidence and limitations.
+**Tools:** Wazuh, Windows Security logs, Sysmon, PowerShell, VirtualBox.
 
-![Platform](https://img.shields.io/badge/Platform-Wazuh-2874A6?style=flat-square)
-![Endpoint](https://img.shields.io/badge/Endpoint-Windows-4B5563?style=flat-square)
-![Telemetry](https://img.shields.io/badge/Telemetry-Sysmon_and_Security-2874A6?style=flat-square)
-![Scope](https://img.shields.io/badge/Scope-Authorized_Lab-218838?style=flat-square)
+**Outcome:** Recovered SIEM services, enrolled agent 001 and validated centralized Windows Event 4688 and local Sysmon Event 1. Exact same-execution correlation and centralized Sysmon forwarding remain unverified.
 
-**Quick navigation:** [Results](#investigation-results) · [Environment](#lab-architecture) · [Hiring-manager review](#hiring-manager-review--evidence-mapped-to-security-roles) · [Evidence](#featured-evidence) · [Full report](reports/Enterprise-SIEM-Investigation-Report.md)
+[![Centralized process detection](screenshots/IR021-17-Centralized-Process-Detection.png)](screenshots/IR021-17-Centralized-Process-Detection.png)
 
-## About this repository — recruiter and technical reviewer guide
-
-**Purpose:** Demonstrate the path from SIEM deployment and recovery to endpoint onboarding, alert retrieval and defensible incident interpretation.
-
-**How to review:** Start with the validation matrix and illustrated findings in the shared report; the featured evidence below provides direct access to the decisive artifacts.
-
-## Executive summary
-
-A local Wazuh deployment was recovered from service and resource constraints, and a Windows endpoint was enrolled. A controlled identity-discovery exercise established local Sysmon process visibility and centralized native Windows process-creation detection. The records are not proven to represent the same execution.
-
-## Investigation results
-
-| Finding | Result | Security significance |
-|---|---|---|
-| SIEM recovery | Dashboard and telemetry restored | Operational readiness within lab scope |
-| Endpoint onboarding | Agent 001 connected | Centralized endpoint visibility |
-| Local Sysmon | Event 1 | Process creation observed locally |
-| Wazuh detection | Rule 67027, level 3; Windows Event 4688 | Native process creation observed centrally |
-| Correlation | Exact execution not established | Avoids unsupported incident attribution |
+**[Full technical report](reports/Enterprise-SIEM-Investigation-Report.md)** · [All screenshots](#ir021--illustrated-investigation-evidence) · [CSV evidence](evidence/IR021-Process-Detection-Evidence.csv.csv)
 
 ## Lab architecture
 
@@ -58,29 +35,6 @@ The environment uses VirtualBox, a local Windows endpoint and a Wazuh server. Lo
 - Windows Security Event 4688 and local Sysmon Event 1 analysis
 - Process lineage, user attribution and privilege-context review
 - Alert filtering, evidence export and evidence-based incident assessment
-
-## Hiring-manager review — evidence mapped to security roles
-
-| Role / competency | Evidence-backed capability |
-|---|---|
-| SOC analyst | [Alert retrieval and triage](screenshots/IR021-17-Centralized-Process-Detection.png) |
-| Cybersecurity analyst | [Process lineage and attribution](screenshots/IR021-18-Process-Lineage-and-User-Attribution.png) |
-| SIEM / security operations | [Manager recovery and port validation](screenshots/IR021-11-Manager-Recovery-and-Port-Validation.png) |
-| Detection validation | [Local Sysmon](screenshots/IR021-16-Sysmon-Process-Execution-Verification.png) and [centralized Windows event source](screenshots/IR021-19-Windows-Security-Event-Validation.png) |
-
-These are hands-on lab competencies, not claims of production SOC tenure.
-
-## Featured evidence
-
-| Evidence | Purpose |
-|---|---|
-| [Operational dashboard](screenshots/IR021-14-Wazuh-Operational-Dashboard.png) | SIEM interface recovery |
-| [Endpoint telemetry](screenshots/IR021-15-Endpoint-Telemetry-Verification.png) | Centralized collection validation |
-| [Local Sysmon execution](screenshots/IR021-16-Sysmon-Process-Execution-Verification.png) | Endpoint process visibility |
-| [Centralized detection](screenshots/IR021-17-Centralized-Process-Detection.png) | Wazuh alert retrieval |
-| [Process attribution](screenshots/IR021-18-Process-Lineage-and-User-Attribution.png) | Event detail review |
-| [Windows Security source](screenshots/IR021-19-Windows-Security-Event-Validation.png) | Event source verification |
-| [CSV alert summary](evidence/IR021-Process-Detection-Evidence.csv.csv) | Machine-readable alert summary |
 
 ## IR021 — Illustrated investigation evidence
 
