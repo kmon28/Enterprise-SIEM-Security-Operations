@@ -1,6 +1,7 @@
 # Enterprise SIEM Investigation Report
 
 ## Investigation index
+- [IR023 — AWS CloudTrail identity threat detection and investigation](#ir023--aws-cloudtrail-identity-threat-detection-and-investigation)
 - [IR022 — Identity and access governance](#ir022--identity-and-access-governance)
 - [IR021 — Local SIEM deployment, recovery and process detection](#ir021--local-siem-deployment-recovery-and-process-detection)
 
@@ -448,3 +449,187 @@ All 13 uploaded screenshots are embedded in the relevant findings and open the o
 - [Microsoft — Audit Security Group Management](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/audit-security-group-management)
 - [Microsoft — Get-WinEvent](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent)
 - [NIST SP 800-53 Rev. 5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
+
+## IR023 — AWS CloudTrail identity threat detection and investigation
+
+**Case status:** Lab investigation complete; simulated escalation recommended. No confirmed unauthorized access, malicious actor attribution or production remediation.
+
+**Environment:** Financial-services SOC simulation | Offline AWS CloudTrail datasets | Windows PowerShell | No live AWS account, endpoint VM, domain controller or SIEM required.
+
+### Executive assessment
+
+Two independent public CloudTrail samples were examined for cloud identity risk. The first contains a successful AWS root console login without MFA. Two duplicate records represent one unique authentication event. The second contains eight read-only IAM/STS management events from one assumed-role identity, including a concentrated sequence of identity, access-key metadata and policy enumeration. The activity supports an IAM reconnaissance hypothesis, but the evidence cannot establish hostile intent or a compromised credential.
+
+In a financial-services environment, root-account misuse could affect workloads, security controls and systems supporting sensitive financial or customer data. Discovery of identities and permissions could precede more consequential activity. These are potential business risks, not observed impacts in this lab. The recommended disposition is to escalate the root-login finding to cloud security/IAM and investigate the role activity against approved changes and baseline behavior before deciding on containment.
+
+| Finding | Observed evidence | Provisional SOC priority | Confidence |
+|---|---|---|---|
+| IR023-A: Root console login without MFA | 1 unique successful root login; MFAUsed = No | High | High for the logged condition; intent unknown |
+| IR023-B: IAM discovery activity | 8 events; 5 actions; 1 assumed role; all read-only | Medium pending authorization check | High for recorded behavior; low for malicious attribution |
+
+Priorities are proposed for the scenario, not an assertion of a real organization's severity policy.
+
+### Scope, acquisition and evidence integrity
+
+| Evidence | File size | SHA-256 recorded at acquisition and final review |
+|---|---:|---|
+| `cloudtrail.json` | 2,272 bytes | `395D8A667D12577FE83116C5FD0D850EA1B27DD21B1E303D08529869A5872B9A` |
+| `iam-discovery.json` | 13,101 bytes | `36F9AB822B107B28823D2A2966A20023C1439B1DCB63A4581FDDD9A68F53E127` |
+
+Source datasets: Splunk Attack Data, [AWS login without MFA sample](https://github.com/splunk/attack_data/tree/master/datasets/attack_techniques/T1078.004/aws_login_sfa) and [AWS IAM discovery sequence](https://github.com/splunk/attack_data/tree/master/datasets/attack_techniques/T1087.004/aws_iam_discovery_sequence). The second file was saved locally as `iam-discovery.json`. These are source references recorded during acquisition, not immutable version pins.
+
+Acquisition and final hash values match in the captured console output. This provides evidence of unchanged file contents across the recorded checks; it does not authenticate upstream provenance or substitute for an independently rehashed copy. No raw source files are committed in this repository at review time. Local evidence screenshots document the original acquisition and final check.
+
+### IR023-A — Authentication detection and deduplication
+
+The raw file contains two records with the same CloudTrail event ID, `630d3da9-9cdc-44a4-a617-33e2f8f21a32`. The analyst grouped by event ID, then retained one unique record before measuring detections. This prevents duplicate ingestion from inflating incident counts.
+
+| Field | Observed value |
+|---|---|
+| UTC event time | 2022-10-04 20:12:11Z |
+| Event / service | ConsoleLogin / signin.amazonaws.com |
+| Identity | Root |
+| Login outcome | Success |
+| MFA used | No |
+| AWS region | us-east-1 |
+| Transport | TLS 1.2 |
+| Raw records / unique events | 2 / 1 |
+
+The source address and client metadata are preserved in the source screenshots; neither establishes actor identity. TLS does not compensate for absent MFA.
+
+[![Root login finding after deduplication](../screenshots/IR023-4-Root-Login-Without-MFA-Detection.png)](../screenshots/IR023-4-Root-Login-Without-MFA-Detection.png)
+
+#### Detection logic and validation
+
+PowerShell detection function reproduced from the lab's captured console execution:
+
+```powershell
+function Find-RiskyLogin {
+    param($Logs)
+    $Logs | Where-Object {
+        $_.eventName -eq 'ConsoleLogin' -and
+        $_.userIdentity.type -eq 'Root' -and
+        $_.responseElements.ConsoleLogin -eq 'Success' -and
+        $_.additionalEventData.MFAUsed -eq 'No'
+    }
+}
+$events = Get-Content .\cloudtrail.json | ForEach-Object { $_ | ConvertFrom-Json }
+$uniqueEvents = $events | Sort-Object eventID -Unique
+@(Find-RiskyLogin -Logs $uniqueEvents).Count
+```
+
+| Validation case | Expected | Observed |
+|---|---:|---:|
+| Deduplicated successful root login, MFA = No | 1 | 1 |
+| In-memory copied event changed to MFA = Yes | 0 | 0 |
+
+The negative control modifies a copied object, not the source evidence. Two controlled cases verify the intended predicate, not general detection accuracy, precision or recall. Further testing should cover failed sign-ins, non-root users, missing fields, malformed records, and missing/duplicate event IDs. The current logic is an offline prototype rather than a deployed SIEM rule.
+
+[![Detection positive and negative controls](../screenshots/IR023-7-Detection-Accuracy-Validation.png)](../screenshots/IR023-7-Detection-Accuracy-Validation.png)
+
+### IR023-B — IAM discovery and behavior correlation
+
+The analyst parsed a second CloudTrail sample, ordered observations by UTC timestamp, grouped event names, correlated the assumed-role ARN and credential identifier with source IP, reviewed errors, classified the read-only flag and measured gaps between events.
+
+| Metric | Observed |
+|---|---:|
+| Total events | 8 |
+| Distinct API actions | 5 |
+| Distinct assumed-role identities | 1 |
+| Read-only events | 8 |
+| Non-read-only events in this sample | 0 |
+| Recorded error codes/messages | 0 |
+| Observation duration | 01:44:50 |
+| Final activity cluster | 5 events in 20 seconds |
+
+All eight rows share the ARN `arn:aws:sts::111122223333:assumed-role/LabDiscoveryRole1/lab-session-1`, one logged access-key identifier and the documentation address `192.0.2.1`. The key identifier is not a secret access key. Recorded user-agent strings include AWS CLI 2.36.10 and macOS ARM64/Python metadata; those strings describe reported client context, not independently authenticated host identity. Multiple user-agent session markers are present, but the evidence does not establish separate credential sessions. Blank error fields indicate no error was recorded, not proof of downstream effects.
+
+#### Reconstructed UTC timeline
+
+| Date | Time (UTC) | API event | Gap from previous |
+|---|---|---|---:|
+| 2026-11-25 | 17:22:43 | GetCallerIdentity | — |
+| 2026-11-25 | 17:23:19 | ListUsers | 36 s |
+| 2026-11-25 | 17:25:54 | ListRoles | 155 s |
+| 2026-11-25 | 19:07:13 | GetCallerIdentity | 6,079 s |
+| 2026-11-25 | 19:07:19 | ListUsers | 6 s |
+| 2026-11-25 | 19:07:24 | ListAccessKeys | 5 s |
+| 2026-11-25 | 19:07:29 | ListAttachedUserPolicies | 5 s |
+| 2026-11-25 | 19:07:33 | ListRoles | 4 s |
+
+The 20-second cluster is consistent with rapid enumeration; automation or malicious intent cannot be concluded from timing alone. A legitimate administrator, security inventory job or authorized audit could create comparable activity. ListAccessKeys exposes key metadata, not secret access keys. No access-key creation, policy mutation, secret retrieval or data exfiltration appears in the examined eight records. The dataset does not establish that such activity never occurred elsewhere.
+
+Representative analyst pivots (from the lab workflow):
+
+```powershell
+$iamEvents = Get-Content .\iam-discovery.json |
+    ForEach-Object { $_ | ConvertFrom-Json }
+$iamEvents | Group-Object eventName | Select-Object Count, Name
+$iamEvents | Group-Object { $_.userIdentity.arn } | Select-Object Count, Name
+$iamEvents | Group-Object { $_.userIdentity.accessKeyId }, sourceIPAddress |
+    Select-Object Count, Name
+$iamEvents | Select-Object eventName, errorCode, errorMessage
+$iamEvents | Select-Object eventName, readOnly, eventCategory
+$times = $iamEvents | Sort-Object eventTime |
+    ForEach-Object { [datetimeoffset]$_.eventTime }
+$times[-1] - $times[0]
+```
+
+[![Scope and timing summary](../screenshots/IR023-17-Incident-Scope-Assessment.png)](../screenshots/IR023-17-Incident-Scope-Assessment.png)
+
+### Threat interpretation and ATT&CK alignment
+
+| Technique | Relevance | Evidence boundary |
+|---|---|---|
+| [T1078.004 — Valid Accounts: Cloud Accounts](https://attack.mitre.org/techniques/T1078/004/) | Root-account authentication without MFA is relevant to cloud-account abuse investigations | Does not prove credentials were stolen or an attacker used them |
+| [T1087.004 — Account Discovery: Cloud Account](https://attack.mitre.org/techniques/T1087/004/) | ListUsers and related identity inspection support a cloud account discovery hypothesis | Does not establish an adversary or connect the two source samples |
+| [T1069.003 — Permission Groups Discovery: Cloud Groups](https://attack.mitre.org/techniques/T1069/003/) | Role and attached-policy enumeration may inform permission discovery | Contextual mapping, not proof of escalation or malicious execution |
+
+The two datasets have different account contexts and event dates. They are separate cases, not stages of a single intrusion.
+
+### Incident response and financial-services operational recommendations
+
+| Phase | Proposed action | Owner / validation |
+|---|---|---|
+| Triage | Preserve originals; compare hashes; validate event uniqueness, account inventory and telemetry coverage | SOC analyst; immutable evidence location and documented case scope |
+| Escalation | Notify cloud security/IAM and the SOC lead; verify root activity with the designated account owner and change records | Incident lead; authorized business purpose or unresolved discrepancy |
+| Investigation | Review surrounding sign-in, federation, STS role assumption and management/data-event telemetry where enabled; correlate with identity provider records and known automation | Cloud security; identity/session timeline and verified baseline |
+| Containment decision | If unauthorized use is corroborated, follow approved account recovery, session revocation and credential rotation procedures; coordinate changes with identity owners | Incident commander and cloud IAM; access restored safely, affected identities scoped |
+| Recovery and monitoring | Validate root MFA and access governance, tune alerting, verify normal operations, examine recurrence and document residual risk | Cloud IAM, SOC and service owners; detection tests and monitoring evidence |
+
+The root finding warrants prompt review. The IAM signal warrants contextual validation rather than automatic account disabling. In a financial-services setting, abrupt access changes could disrupt critical services; escalation and containment should respect documented authorization and business continuity procedures. No production changes, customer data exposure, regulatory violation or notification obligation were established in this offline exercise.
+
+### Evidence packaging and reproducibility
+
+The local workflow exported a sorted IAM timeline to `IR023-IAM-Timeline.csv` and generated `IR023-Evidence-Manifest.csv`. The final inventory screenshot shows both files (1,319 and 385 bytes respectively). The repository currently contains screenshot evidence of these artifacts, not the CSV files themselves. They should be added after review for sensitive fields; raw telemetry should remain in a controlled evidence store unless approved for publication. The timeline above is transcribed from captured evidence, not represented as an uploaded original CSV.
+
+| Evidence number | Screenshot / purpose |
+|---:|---|
+| 1 | [Initial CloudTrail acquisition and SHA-256](../screenshots/IR023-1-CloudTrail-Evidence-Integrity.png) |
+| 2 | [Parse authentication records and extract outcome/MFA](../screenshots/IR023-2-CloudTrail-Authentication-Analysis.png) |
+| 3 | [Identify two records carrying the same event ID](../screenshots/IR023-3-CloudTrail-Event-Deduplication.png) |
+| 4 | [Deduplicated successful root login without MFA](../screenshots/IR023-4-Root-Login-Without-MFA-Detection.png) |
+| 5 | [Account, region, source and TLS context](../screenshots/IR023-5-CloudTrail-Identity-Analysis.png) |
+| 6 | [Reusable PowerShell detection function](../screenshots/IR023-6-Reusable-Cloud-Detection-Function.png) |
+| 7 | [Positive match and synthetic MFA-enabled negative control](../screenshots/IR023-7-Detection-Accuracy-Validation.png) |
+| 9 | [IAM discovery acquisition and SHA-256](../screenshots/IR023-9-IAM-Discovery-Evidence-Acquistion.png) |
+| 10 | [Chronological IAM event review](../screenshots/IR023-10-IAM-Discovery-Event-Timeline.png) |
+| 11 | [Action frequencies and role identity correlation](../screenshots/IR023-11-Cloud-Identity-Correlation.png) |
+| 12 | [Credential identifier and source address correlation](../screenshots/IR023-12-Cloud-Session-Correlation.png) |
+| 13 | [Request error field assessment](../screenshots/IR023-13-IAM-Request-Outcome-Analysis.png) |
+| 14 | [Read-only management event classification](../screenshots/IR023-14-Read-Only-Activity-Classification.png) |
+| 15 | [Behavioral aggregation by identity](../screenshots/IR023-15-Cloud-Behavioral-Analysis.png) |
+| 16 | [Event spacing and temporal behavior](../screenshots/IR023-16-Temporal-Behavior-Analysis.png) |
+| 17 | [Aggregate incident scope and duration](../screenshots/IR023-17-Incident-Scope-Assessment.png) |
+| 18 | [Final SHA-256 evidence checks](../screenshots/IR023-18-Final-Evidence-Integrity.png) |
+| 19 | [Chronological CSV export / preview](../screenshots/IR023-19-IAM-Timeline-Export.png) |
+| 20 | [Local evidence artifact inventory](../screenshots/IR023-20-Final-Evidence-Inventory.png) |
+
+Screenshot 8 is absent from the uploaded evidence series. Original numbering is preserved for traceability; the gap is not treated as an additional verified artifact. The final integrity review is captured in screenshot 18.
+
+### Limitations and follow-up
+
+- Static public sample analysis demonstrates investigative workflow without requiring AWS access. No live CloudTrail collection, SIEM ingestion, alert latency measurement or live containment was conducted.
+- Limited sample size, no organizational baseline, no independently verified raw file hashes or complete historical telemetry. Source address, user agent and role identity do not establish a human actor.
+- For operational readiness, add the original sanitized CSV exports, record source revision/provenance, expand detection tests, and validate a cloud-SIEM rule against authorized workload baselines.
+- Escalation and continued monitoring remain the recommended simulated disposition. Investigation documentation is complete for available evidence, while production-level validation and response are outside scope.
