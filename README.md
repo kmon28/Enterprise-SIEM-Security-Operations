@@ -4,6 +4,16 @@ Hands-on SOC portfolio covering SIEM deployment, endpoint monitoring, threat hun
 
 ## Investigations
 
+### [IR023 — AWS CloudTrail identity threat detection and investigation](reports/Enterprise-SIEM-Investigation-Report.md#ir023--aws-cloudtrail-identity-threat-detection-and-investigation)
+
+**Tools:** Windows PowerShell, AWS CloudTrail JSON, IAM/STS telemetry, SHA-256, CSV evidence export.
+
+**Outcome:** Deduplicated two records into one successful root console login without MFA; validated the detection with positive and negative controls. Investigated eight read-only management events across five API actions and correlated them to one assumed role, including a five-event burst over 20 seconds. Recommended escalation and monitoring; no confirmed compromise or live containment.
+
+[![AWS root login detection validation](screenshots/IR023-7-Detection-Accuracy-Validation.png)](screenshots/IR023-7-Detection-Accuracy-Validation.png)
+
+**[Full technical report, timeline and 19 evidence links](reports/Enterprise-SIEM-Investigation-Report.md#ir023--aws-cloudtrail-identity-threat-detection-and-investigation)**
+
 ### [IR022 — Identity and Access Governance](reports/Enterprise-SIEM-Investigation-Report.md#ir022--identity-and-access-governance)
 
 **Tools:** Windows PowerShell, Security Event Logs, AuditPol, NET commands.
@@ -35,7 +45,7 @@ flowchart LR
     W --> S[Local Sysmon event review]
 ```
 
-The environment uses VirtualBox, a local Windows endpoint and a Wazuh server. Local Sysmon review is distinct from validated centralized Windows Security collection. IR022 used CLIENT01 alone; the domain controller and Wazuh server were offline.
+The environment uses VirtualBox, a local Windows endpoint and a Wazuh server. Local Sysmon review is distinct from validated centralized Windows Security collection. IR022 used CLIENT01 alone; the domain controller and Wazuh server were offline. IR023 used a separate offline workflow on Windows PowerShell with public AWS CloudTrail samples. It models a financial-services SOC investigation; no live AWS tenant or SIEM integration was involved.
 
 ## Demonstrated capabilities
 
@@ -49,6 +59,10 @@ The environment uses VirtualBox, a local Windows endpoint and a Wazuh server. Lo
 - Identity inventory, privileged access review and role-based access control (RBAC)
 - Windows audit policy configuration and account lifecycle event correlation
 - Risk documentation, least privilege and access governance
+
+- CloudTrail identity authentication detection, event deduplication and controlled predicate validation
+- IAM/STS role and request-outcome correlation, temporal analysis and cloud incident triage
+- Evidence hashing, timeline reconstruction and financial-services response planning
 
 ## IR022 — Illustrated investigation evidence
 
@@ -194,6 +208,6 @@ The following screenshots document the local SIEM deployment, recovery and detec
 
 ## Scope and limitations
 
-All activity was performed in an authorized lab. The project demonstrates local SIEM operation, process detection and endpoint identity governance, not a production deployment or a confirmed real-world compromise. IR022 does not establish centralized IAM telemetry, domain-wide remediation or formal compliance. Centralized Sysmon ingestion and exact same-execution correlation remain unverified. 
+All activity was performed in an authorized lab. The project demonstrates local SIEM operation, process detection, endpoint identity governance and offline cloud identity investigation, not a production deployment or a confirmed real-world compromise. IR022 does not establish centralized IAM telemetry, domain-wide remediation or formal compliance. Centralized Sysmon ingestion and exact same-execution correlation remain unverified. IR023 does not establish live AWS telemetry ingestion, malicious attribution, or production response; the local CSV exports are not yet committed. 
 
 [License](LICENSE)
